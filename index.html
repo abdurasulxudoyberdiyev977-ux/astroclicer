@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astro-Uz Clicker — Master Edition</title>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: white;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        /* Birjaga chiqish vaqti paneli */
+        .listing-panel {
+            background: rgba(255, 204, 0, 0.1);
+            border: 1px solid #ffcc00;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #ffcc00;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .score-container {
+            font-size: 45px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #ffcc00;
+            text-shadow: 0 0 15px rgba(255, 204, 0, 0.4);
+        }
+
+        .passive-income-text {
+            font-size: 15px;
+            color: #8b949e;
+            margin-bottom: 20px;
+        }
+
+        /* Tanga konteyneri */
+        .coin-container {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin-bottom: 25px;
+            perspective: 1000px;
+        }
+
+        /* CSS orqali chizilgan Sap-sariq Aylana Tanga */
+        .coin-btn {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffe066, #ffcc00, #cc9900);
+            border: 8px solid #b38600;
+            box-shadow: 0 0 35px rgba(255, 204, 0, 0.3), 0 15px 35px rgba(0,0,0,0.6);
+            cursor: pointer;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.08s ease;
+            position: relative;
+        }
+
+        /* Tanga ichidagi Sariq/To'q rangli Uchburchak */
+        .triangle {
+            width: 0;
+            height: 0;
+            border-left: 45px solid transparent;
+            border-right: 45px solid transparent;
+            border-bottom: 80px solid #664d00; /* Tangaga mos to'q sariq ko'rinish */
+            position: relative;
+            top: -5px;
+        }
+
+        .coin-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* Energiya paneli */
+        .energy-container {
+            width: 260px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .energy-text {
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: #8b949e;
+        }
+
+        .energy-bar {
+            width: 100%;
+            height: 12px;
+            background-color: #21262d;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #30363d;
+        }
+
+        .energy-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #ffcc00, #ff9900);
+            border-radius: 10px;
+            transition: width 0.1s ease;
+        }
+
+        /* Do'kon (Shop) paneli */
+        .shop-container {
+            background-color: #161b22;
+            padding: 15px;
+            border-radius: 20px;
+            border: 1px solid #30363d;
+            display: flex;
+            gap: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            max-width: 90%;
+            overflow-x: auto; /* Ekran kichik bo'lsa yonga suriladi */
+        }
+
+        .shop-card {
+            background-color: #0d1117;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #21262d;
+            text-align: center;
+            width: 110px;
+            flex-shrink: 0;
+        }
+
+        .card-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+
+        .upgrade-btn {
+            background: linear-gradient(135deg, #ffcc00, #ff9900);
+            color: black;
+            border: none;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 6px;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .upgrade-btn:disabled {
+            background: #21262d;
+            color: #484f58;
+            cursor: not-allowed;
+            border: 1px solid #30363d;
+        }
+
+        .info-text {
+            font-size: 11px;
+            color: #8b949e;
+            margin: 1px 0;
+        }
+
+        /* Uchib chiqadigan sonlar */
+        .floating-text {
+            position: absolute;
+            font-size: 32px;
+            font-weight: bold;
+            color: #ffcc00;
+            pointer-events: none;
+            animation: floatUp 0.5s ease-out forwards;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.8), 0 2px 5px rgba(0,0,0,0.9);
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-110px) scale(1.3); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="listing-panel">
+        🚀 LISTING: 2027.06.11
+    </div>
+
+    <div class="score-container">
+        🪙 <span id="score">0</span>
+    </div>
+    
+    <div class="passive-income-text">
+        Passiv daromad: +<span id="passive-num">0</span> /sek
+    </div>
+
+    <div class="coin-container">
+        <button class="coin-btn" id="coin">
+            <div class="triangle"></div>
+        </button>
+    </div>
+
+    <div class="energy-container">
+        <div class="energy-text">⚡ <span id="energy-num">1000</span> / 1000</div>
+        <div class="energy-bar">
+            <div class="energy-fill" id="energy-fill"></div>
+        </div>
+    </div>
+
+    <div class="shop-container">
+        <div class="shop-card">
+            <div class="card-title">🚀 MULTIKLIK</div>
+            <div class="info-text">Kuch: <b id="click-power-txt" style="color: #ffcc00;">+1</b></div>
+            <div class="info-text">Narxi: <b id="upgrade-cost-txt" style="color: #ffe100;">100</b></div>
+            <button class="upgrade-btn" id="upgrade-btn">Oshirish</button>
+        </div>
+
+        <div class="shop-card">
+            <div class="card-title">🤖 AVTO-KOLL</div>
+            <div class="info-text">Daromad: <b id="passive-power-txt" style="color: #ffcc00;">+0/s</b></div>
+            <div class="info-text">Narxi: <b id="passive-cost-txt" style="color: #ffe100;">250</b></div>
+            <button class="upgrade-btn" id="passive-btn">Sotib olish</button>
+        </div>
+
+        <div class="shop-card">
+            <div class="card-title">👨‍🚀 KOSTUYM</div>
+            <div class="info-text">Daromad: <b style="color: #53fc18;">+5 /sek</b></div>
+            <div class="info-text">Narxi: <b id="item1-cost-txt" style="color: #ffe100;">1000</b></div>
+            <button class="upgrade-btn" id="item1-btn">Sotib olish</button>
+        </div>
+
+        <div class="shop-card">
+            <div class="card-title">🛸 EKO-FERMA</div>
+            <div class="info-text">Daromad: <b style="color: #53fc18;">+25 /sek</b></div>
+            <div class="info-text">Narxi: <b id="item2-cost-txt" style="color: #ffe100;">5000</b></div>
+            <button class="upgrade-btn" id="item2-btn">Sotib olish</button>
+        </div>
+    </div>
+
+    <script>
+        // Xotiradan ma'lumotlarni yuklash (LocalStorage)
+        let score = parseInt(localStorage.getItem('n_score')) || 0;
+        let energy = parseInt(localStorage.getItem('n_energy')) || 1000;
+        let clickPower = parseInt(localStorage.getItem('n_power')) || 1;
+        let upgradeCost = parseInt(localStorage.getItem('n_cost')) || 100;
+        let passiveIncome = parseInt(localStorage.getItem('n_pass_inc')) || 0;
+        let passiveCost = parseInt(localStorage.getItem('n_pass_cost')) || 250;
+        
+        // Yangi buyumlar narxi va sotib olingan soni
+        let item1Cost = parseInt(localStorage.getItem('n_i1_cost')) || 1000;
+        let item2Cost = parseInt(localStorage.getItem('n_i2_cost')) || 5000;
+
+        const maxEnergy = 1000;
+
+        // Elementlarni bog'lash
+        const scoreDisplay = document.getElementById('score');
+        const energyNumDisplay = document.getElementById('energy-num');
+        const energyFill = document.getElementById('energy-fill');
+        const coinButton = document.getElementById('coin');
+        const passiveNumDisplay = document.getElementById('passive-num');
+        
+        const upgradeBtn = document.getElementById('upgrade-btn');
+        const clickPowerTxt = document.getElementById('click-power-txt');
+        const upgradeCostTxt = document.getElementById('upgrade-cost-txt');
+
+        const passiveBtn = document.getElementById('passive-btn');
+        const passivePowerTxt = document.getElementById('passive-power-txt');
+        const passiveCostTxt = document.getElementById('passive-cost-txt');
+
+        const item1Btn = document.getElementById('item1-btn');
+        const item1CostTxt = document.getElementById('item1-cost-txt');
+        const item2Btn = document.getElementById('item2-btn');
+        const item2CostTxt = document.getElementById('item2-cost-txt');
+
+        // Boshlang'ich UI yangilash
+        scoreDisplay.textContent = Math.floor(score);
+        passiveNumDisplay.textContent = passiveIncome;
+        updateEnergyUI();
+        updateShopUI();
+
+        // Klik funksiyasi
+        coinButton.addEventListener('click', (e) => {
+            if (energy >= clickPower) {
+                score += clickPower;
+                energy -= clickPower;
+                saveData();
+                scoreDisplay.textContent = Math.floor(score);
+                updateEnergyUI();
+                updateShopUI();
+                createFloatingText(e.clientX, e.clientY, `+${clickPower}`);
+            }
+        });
+
+        // 1. Multiklik oshirish
+        upgradeBtn.addEventListener('click', () => {
+            if (score >= upgradeCost) {
+                score -= upgradeCost;
+                clickPower += 1;
+                upgradeCost = Math.round(upgradeCost * 2.2);
+                saveData();
+                scoreDisplay.textContent = Math.floor(score);
+                updateShopUI();
+            }
+        });
+
+        // 2. Avto-kollektor sotib olish
+        passiveBtn.addEventListener('click', () => {
+            if (score >= passiveCost) {
+                score -= passiveCost;
+                passiveIncome += 1;
+                passiveCost = Math.round(passiveCost * 2.5);
+                saveData();
+                scoreDisplay.textContent = Math.floor(score);
+                passiveNumDisplay.textContent = passiveIncome;
+                updateShopUI();
+            }
+        });
+
+        // 3. Kosmik Kostyum sotib olish (+5 passiv)
+        item1Btn.addEventListener('click', () => {
+            if (score >= item1Cost) {
+                score -= item1Cost;
+                passiveIncome += 5;
+                item1Cost = Math.round(item1Cost * 3); // Har safar narxi 3 barobar oshadi
+                saveData();
+                scoreDisplay.textContent = Math.floor(score);
+                passiveNumDisplay.textContent = passiveIncome;
+                updateShopUI();
+            }
+        });
+
+        // 4. Eko-Ferma sotib olish (+25 passiv)
+        item2Btn.addEventListener('click', () => {
+            if (score >= item2Cost) {
+                score -= item2Cost;
+                passiveIncome += 25;
+                item2Cost = Math.round(item2Cost * 3.5);
+                saveData();
+                scoreDisplay.textContent = Math.floor(score);
+                passiveNumDisplay.textContent = passiveIncome;
+                updateShopUI();
+            }
+        });
+
+        function updateEnergyUI() {
+            energyNumDisplay.textContent = energy;
+            const percentage = (energy / maxEnergy) * 100;
+            energyFill.style.width = `${percentage}%`;
+        }
+
+        function updateShopUI() {
+            clickPowerTxt.textContent = `+${clickPower}`;
+            upgradeCostTxt.textContent = upgradeCost;
+            upgradeBtn.disabled = (score < upgradeCost);
+
+            passivePowerTxt.textContent = `+${passiveIncome + 1}/s`;
+            passiveCostTxt.textContent = passiveCost;
+            passiveBtn.disabled = (score < passiveCost);
+
+            item1CostTxt.textContent = item1Cost;
+            item1Btn.disabled = (score < item1Cost);
+
+            item2CostTxt.textContent = item2Cost;
+            item2Btn.disabled = (score < item2Cost);
+        }
+
+        function saveData() {
+            localStorage.setItem('n_score', score);
+            localStorage.setItem('n_energy', energy);
+            localStorage.setItem('n_power', clickPower);
+            localStorage.setItem('n_cost', upgradeCost);
+            localStorage.setItem('n_pass_inc', passiveIncome);
+            localStorage.setItem('n_pass_cost', passiveCost);
+            localStorage.setItem('n_i1_cost', item1Cost);
+            localStorage.setItem('n_i2_cost', item2Cost);
+        }
+
+        // Avtomatik Taymer (Har soniyada)
+        setInterval(() => {
+            if (energy < maxEnergy) {
+                energy = Math.min(maxEnergy, energy + 4);
+                updateEnergyUI();
+                localStorage.setItem('n_energy', energy);
+            }
+            if (passiveIncome > 0) {
+                score += passiveIncome;
+                scoreDisplay.textContent = Math.floor(score);
+                localStorage.setItem('n_score', score);
+            }
+            updateShopUI(); 
+        }, 1000);
+
+        function createFloatingText(x, y, value) {
+            const text = document.createElement('div');
+            text.classList.add('floating-text');
+            text.textContent = value;
+            text.style.left = `${x - 20}px`;
+            text.style.top = `${y - 20}px`;
+            document.body.appendChild(text);
+            setTimeout(() => { text.remove(); }, 500);
+        }
+    </script>
+</body>
+</html>
